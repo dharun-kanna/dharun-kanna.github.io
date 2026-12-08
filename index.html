@@ -40,7 +40,7 @@ p{margin:0 0 1em}
 section{padding:44px 0 8px;border-top:1.5px solid var(--rule);margin-top:40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 </head>
 <body>
 
@@ -58,6 +58,7 @@ nav .links a:hover{text-decoration:underline}
   <div class="links">
     <a href="#about">About</a><a href="#news">News</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#education">Education</a><a href="#awards">Awards</a><a href="#courses">Courses</a><a href="#workshops">Workshops</a>
   </div>
+    <button class="tt" id="tt" type="button" aria-label="Switch to dark theme" title="Toggle light / dark theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
 </div></nav>
 
 <style>
@@ -360,6 +361,11 @@ section h2{color:var(--ink)}
 .role::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--m)}
 .role h4{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
 .role .when{font-size:14px}
+.tt{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--con);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:16px;transition:background .35s ease,color .35s ease,border-color .35s ease,transform .5s cubic-bezier(.22,.61,.36,1)}
+.tt:hover{border-color:var(--m);color:var(--m)}
+.tt.spin{transform:rotate(360deg)}
+.tt:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+html.fade body,html.fade body *{transition:background-color .45s ease,color .45s ease,border-color .45s ease!important}
 footer{border-top:2px solid var(--m);color:var(--mute);background:var(--bt);margin-top:56px}
 
 </style>
@@ -396,6 +402,11 @@ nav .links a:hover{text-decoration:none}
 <script>
 {
 addEventListener('DOMContentLoaded',()=>{
+  const tt=document.getElementById('tt'),root=document.documentElement;
+  const paint=()=>{const d=root.dataset.theme==='dark';tt.innerHTML='<i class="fa-solid fa-'+(d?'sun':'moon')+'" aria-hidden="true"></i>';tt.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme')};
+  paint();
+  tt.addEventListener('click',()=>{root.classList.add('fade');root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}tt.classList.toggle('spin');paint();setTimeout(()=>root.classList.remove('fade'),600)});
+
   const els=[...document.querySelectorAll('section h2, .news dt, .news dd, .pub, .ent, .aw li')];
   els.forEach(e=>{e.classList.add('rv');const p=e.parentElement;const i=[...p.children].filter(c=>c.classList.contains('rv')).indexOf(e);e.style.setProperty('--d',Math.min(i,6)*0.08+'s')});
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
